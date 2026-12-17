@@ -4,6 +4,7 @@
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 include { SAMTOOLS_COLLATEFASTQ     } from '../modules/nf-core/samtools/collatefastq/main'
+include { CAT_FASTQ                 } from '../modules/nf-core/cat/fastq/main'
 include { FASTQC                    } from '../modules/nf-core/fastqc/main'
 include { GFFREAD                   } from '../modules/nf-core/gffread/main'
 include { KALLISTO_INDEX            } from '../modules/nf-core/kallisto/index/main'
@@ -30,18 +31,40 @@ workflow BAMKALLISTO {
     ch_multiqc_files = channel.empty()
 
     //
+    // Split BAM and FASTQ inputs; merge multi-lane FASTQs with CAT_FASTQ
+    //
+    ch_input = ch_samplesheet.branch { meta, input_type, files ->
+        bam: input_type == 'bam'
+            return [ meta, files ]
+        fastq_single: input_type == 'fastq' && files.size() == 1
+            return [ meta, files.flatten() ]
+        fastq_multi: input_type == 'fastq' && files.size() > 1
+            return [ meta, files.flatten() ]
+    }
+
+    //
     // Convert BAM to paired-end FASTQ
     //
     SAMTOOLS_COLLATEFASTQ(
-        ch_samplesheet,
+        ch_input.bam,
         [[:], [], []],
         false,
     )
+
+    //
+    // Concatenate multi-lane FASTQs (nf-core/rnaseq pattern)
+    //
+    CAT_FASTQ(ch_input.fastq_multi)
+
+    ch_reads = SAMTOOLS_COLLATEFASTQ.out.fastq
+        .mix(ch_input.fastq_single)
+        .mix(CAT_FASTQ.out.reads)
+
     //
     // MODULE: Run FastQC
     //
     if (!params.skip_fastqc) {
-        FASTQC(SAMTOOLS_COLLATEFASTQ.out.fastq)
+        FASTQC(ch_reads)
         ch_multiqc_files = ch_multiqc_files.mix(FASTQC.out.zip.collect { it[1] })
         ch_versions = ch_versions.mix(FASTQC.out.versions.first())
     }
@@ -80,7 +103,7 @@ workflow BAMKALLISTO {
     //
     QUANTIFY_PSEUDO_ALIGNMENT(
         ch_samplesheet_file,
-        SAMTOOLS_COLLATEFASTQ.out.fastq,
+        ch_reads,
         ch_index,
         ch_transcript_fasta,
         ch_gtf,
