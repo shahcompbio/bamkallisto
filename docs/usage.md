@@ -26,14 +26,14 @@ WT_REP2,,/path/to/WT_REP2_L002_R1.fastq.gz,/path/to/WT_REP2_L002_R2.fastq.gz
 TREAT_SE,,/path/to/TREAT_SE_R1.fastq.gz,
 ```
 
-BAM-only samplesheets with only `sample,transcriptome_bam` (or FASTQ-only samplesheets with `sample,fastq_1,fastq_2`) are also supported.
+BAM-only samplesheets with only `sample,transcriptome_bam` (or FASTQ-only samplesheets with `sample,fastq_1,fastq_2`) are also supported. For single-end FASTQ inputs, kallisto uses `--kallisto_quant_fraglen` (default `200`) and `--kallisto_quant_fraglen_sd` (default `200`); override these if your library fragment length distribution differs.
 
-| Column              | Description                                                                                                                                |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `sample`            | Custom sample name. Spaces in sample names are automatically converted to underscores (`_`).                                               |
-| `transcriptome_bam` | Optional. Full path to a transcriptome-aligned BAM file (`.bam`). Mutually exclusive with `fastq_1`/`fastq_2`.                             |
-| `fastq_1`           | Optional. Full path to FastQ file for reads 1 (`.fq.gz`, `.fastq.gz`, `.fq`, `.fastq`). Mutually exclusive with `transcriptome_bam`.       |
-| `fastq_2`           | Optional. Full path to FastQ file for reads 2 (`.fq.gz`, `.fastq.gz`, `.fq`, `.fastq`). Omit for single-end data; requires `fastq_1`.      |
+| Column              | Description                                                                                                                           |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `sample`            | Custom sample name. Spaces in sample names are automatically converted to underscores (`_`).                                          |
+| `transcriptome_bam` | Optional. Full path to a transcriptome-aligned BAM file (`.bam`). Mutually exclusive with `fastq_1`/`fastq_2`.                        |
+| `fastq_1`           | Optional. Full path to FastQ file for reads 1 (`.fq.gz`, `.fastq.gz`, `.fq`, `.fastq`). Mutually exclusive with `transcriptome_bam`.  |
+| `fastq_2`           | Optional. Full path to FastQ file for reads 2 (`.fq.gz`, `.fastq.gz`, `.fq`, `.fastq`). Omit for single-end data; requires `fastq_1`. |
 
 An [example samplesheet](../assets/samplesheet_test.csv) has been provided with the pipeline.
 

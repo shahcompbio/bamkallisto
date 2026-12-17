@@ -26,6 +26,8 @@ nextflow_pipeline {
 
         then {
             assert workflow.success
+            assert workflow.trace.succeeded().findAll { it.name.contains('CAT_FASTQ') }.size() == 1
+            assert workflow.trace.succeeded().findAll { it.name.contains('SAMTOOLS_COLLATEFASTQ') }.size() == 1
             assert path("${params.outdir}/kallisto/WT_BAM/abundance.tsv").exists()
             assert path("${params.outdir}/kallisto/WT_PE_SINGLE/abundance.tsv").exists()
             assert path("${params.outdir}/kallisto/WT_PE_MULTI/abundance.tsv").exists()

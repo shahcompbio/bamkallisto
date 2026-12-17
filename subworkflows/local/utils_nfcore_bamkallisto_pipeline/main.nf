@@ -97,9 +97,6 @@ workflow PIPELINE_INITIALISATION {
             if (!has_bam && !has_fq1) {
                 error("Invalid samplesheet row for sample '${meta.id}': must provide either 'transcriptome_bam' or 'fastq_1'.")
             }
-            if (has_fq2 && !has_fq1) {
-                error("Invalid samplesheet row for sample '${meta.id}': 'fastq_2' cannot be provided without 'fastq_1'.")
-            }
 
             if (has_bam) {
                 return [ meta.id, meta + [ single_end: false ], 'bam', bam ]
@@ -123,6 +120,9 @@ workflow PIPELINE_INITIALISATION {
             def single_end_flags = metas.collect { it.single_end }.unique(false)
             if (single_end_flags.size() > 1) {
                 error("Invalid samplesheet for sample '${sample_id}': cannot mix single-end and paired-end FASTQ rows for the same sample.")
+            }
+            if (files.flatten().collect { it.name.endsWith('.gz') }.unique(false).size() > 1) {
+                error("Invalid samplesheet for sample '${sample_id}': cannot mix gzipped and uncompressed FASTQ files for the same sample.")
             }
             return [ metas[0], 'fastq', files ]
         }
