@@ -18,9 +18,26 @@
                 "format": "file-path",
                 "exists": true,
                 "pattern": "^([\\S\\s]*\\/)?[^\\s\\/]+\\.bam$",
-                "errorMessage": "transcriptome aligned BAM file must be provided, cannot contain spaces and must have extension '.bam'"
+                "errorMessage": "transcriptome aligned BAM file cannot contain spaces and must have extension '.bam'"
+            },
+            "fastq_1": {
+                "type": "string",
+                "format": "file-path",
+                "exists": true,
+                "pattern": "^\\S+\\.f(ast)?q(\\.gz)?$",
+                "errorMessage": "FastQ file for reads 1 cannot contain spaces and must have extension '.fq.gz', '.fastq.gz', '.fq', or '.fastq'"
+            },
+            "fastq_2": {
+                "type": "string",
+                "format": "file-path",
+                "exists": true,
+                "pattern": "^\\S+\\.f(ast)?q(\\.gz)?$",
+                "errorMessage": "FastQ file for reads 2 cannot contain spaces and must have extension '.fq.gz', '.fastq.gz', '.fq', or '.fastq'"
             }
         },
-        "required": ["sample", "transcriptome_bam"]
+        "required": ["sample"],
+        "dependentRequired": {
+            "fastq_2": ["fastq_1"]
+        }
     }
 }

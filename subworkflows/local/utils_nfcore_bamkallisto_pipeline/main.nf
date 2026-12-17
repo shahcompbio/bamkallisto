@@ -86,8 +86,45 @@ workflow PIPELINE_INITIALISATION {
 
     channel
         .fromList(samplesheetToList(params.input, "${projectDir}/assets/schema_input.json"))
-        .map { meta, bam ->
-            return [ meta + [ single_end: false ], bam ]
+        .map { meta, bam, fastq_1, fastq_2 ->
+            def has_bam = bam ? true : false
+            def has_fq1 = fastq_1 ? true : false
+            def has_fq2 = fastq_2 ? true : false
+
+            if (has_bam && (has_fq1 || has_fq2)) {
+                error("Invalid samplesheet row for sample '${meta.id}': provide either 'transcriptome_bam' or 'fastq_1'/'fastq_2', not both.")
+            }
+            if (!has_bam && !has_fq1) {
+                error("Invalid samplesheet row for sample '${meta.id}': must provide either 'transcriptome_bam' or 'fastq_1'.")
+            }
+
+            if (has_bam) {
+                return [ meta.id, meta + [ single_end: false ], 'bam', bam ]
+            }
+            def reads = has_fq2 ? [ fastq_1, fastq_2 ] : [ fastq_1 ]
+            return [ meta.id, meta + [ single_end: !has_fq2 ], 'fastq', reads ]
+        }
+        .groupTuple(by: 0)
+        .map { sample_id, metas, input_types, files ->
+            def unique_types = input_types.unique(false)
+            if (unique_types.size() > 1) {
+                error("Invalid samplesheet for sample '${sample_id}': cannot mix BAM and FASTQ rows for the same sample.")
+            }
+            def input_type = unique_types[0]
+            if (input_type == 'bam') {
+                if (files.size() > 1) {
+                    error("Invalid samplesheet for sample '${sample_id}': multiple BAM files provided for the same sample.")
+                }
+                return [ metas[0], 'bam', files[0] ]
+            }
+            def single_end_flags = metas.collect { it.single_end }.unique(false)
+            if (single_end_flags.size() > 1) {
+                error("Invalid samplesheet for sample '${sample_id}': cannot mix single-end and paired-end FASTQ rows for the same sample.")
+            }
+            if (files.flatten().collect { it.name.endsWith('.gz') }.unique(false).size() > 1) {
+                error("Invalid samplesheet for sample '${sample_id}': cannot mix gzipped and uncompressed FASTQ files for the same sample.")
+            }
+            return [ metas[0], 'fastq', files ]
         }
         .set { ch_samplesheet }
 
