@@ -3,6 +3,22 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.2.0 - [26/12/17]
+
+### `Added`
+
+- Direct FASTQ input support via optional `fastq_1` and `fastq_2` columns in `samplesheet.csv` (paired-end and single-end)
+- Multi-lane FASTQ concatenation via `nf-core/cat/fastq` (`CAT_FASTQ`) for samples with multiple FASTQ rows (single-lane inputs bypass `CAT_FASTQ`)
+- Mixed BAM + FASTQ samplesheets in a single pipeline run
+
+### `Fixed`
+
+### `Dependencies`
+
+- coreutils/cat (`nf-core/cat/fastq`)
+
+### `Deprecated`
+
 ## 1.1.0 - [26/03/05]
 
 ### `Added`

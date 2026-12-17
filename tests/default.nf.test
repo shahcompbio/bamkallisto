@@ -15,4 +15,21 @@ nextflow_pipeline {
             assert workflow.success
         }
     }
+
+    test("Test FASTQ and mixed BAM+FASTQ inputs (single-lane PE, multi-lane PE, SE)") {
+        when {
+            params {
+                input  = "${projectDir}/assets/samplesheet_fastq_test.csv"
+                outdir = "$outputDir"
+            }
+        }
+
+        then {
+            assert workflow.success
+            assert path("${params.outdir}/kallisto/WT_BAM/abundance.tsv").exists()
+            assert path("${params.outdir}/kallisto/WT_PE_SINGLE/abundance.tsv").exists()
+            assert path("${params.outdir}/kallisto/WT_PE_MULTI/abundance.tsv").exists()
+            assert path("${params.outdir}/kallisto/WT_SE/abundance.tsv").exists()
+        }
+    }
 }

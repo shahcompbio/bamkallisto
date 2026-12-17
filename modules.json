@@ -5,6 +5,11 @@
         "https://github.com/nf-core/modules.git": {
             "modules": {
                 "nf-core": {
+                    "cat/fastq": {
+                        "branch": "master",
+                        "git_sha": "00fdf569ffa4f4157e6a93317032d0acf1cbdd93",
+                        "installed_by": ["modules"]
+                    },
                     "custom/tx2gene": {
                         "branch": "master",
                         "git_sha": "0de77432a7fb128e2fdeb3d4bd5a74c2ec02d6c6",
